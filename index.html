@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>現代汽車財務分析 Proposal｜財務管理</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Noto+Sans+TC:wght@400;700;900&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet"/>
+<style>
+  body{font-family:'Inter','Noto Sans TC','Noto Sans KR',sans-serif;background:#f8fafc;}
+  .tab-active{background:linear-gradient(135deg,#4f46e5,#7c3aed);color:white;}
+  .tab-inactive{background:#f1f5f9;color:#64748b;}
+  .tab-inactive:hover{background:#e2e8f0;}
+  .lcard{transition:all .2s;}
+  .lcard:hover{transform:translateY(-2px);box-shadow:0 10px 40px rgba(79,70,229,.12);}
+  .qcard{transition:all .2s;border:1px solid #e2e8f0;}
+  .qcard:hover{border-color:#6366f1;transform:translateY(-2px);box-shadow:0 8px 30px rgba(99,102,241,.15);}
+  .refcard{transition:all .2s;border:1px solid #e2e8f0;}
+  .refcard:hover{border-color:#6366f1;box-shadow:0 4px 20px rgba(99,102,241,.1);}
+  .pulse{animation:p 2s infinite;}
+  @keyframes p{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.4)}50%{box-shadow:0 0 0 8px rgba(239,68,68,0)}}
+  .gh{background:linear-gradient(135deg,#0f172a 0%,#1e3a5f 50%,#1e40af 100%);}
+  .gl1{background:linear-gradient(135deg,#4f46e5,#6366f1);}
+  .gl2{background:linear-gradient(135deg,#0891b2,#06b6d4);}
+  .gl3{background:linear-gradient(135deg,#059669,#10b981);}
+  .gl4{background:linear-gradient(135deg,#d97706,#f59e0b);}
+  .gl5{background:linear-gradient(135deg,#7c3aed,#a855f7);}
+  .bdg{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:999px;font-size:.7rem;font-weight:700;}
+  .data-highlight{background:linear-gradient(135deg,#1e3a5f,#1e40af);border-left:4px solid #60a5fa;}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState} = React;
+
+/* ── STATIC DATA ── */
+const MEMBERS = [
+  {id:"1",name:"ZHAOJIA"},
+];
+
+const TL = [
+  {period:"3/16 ~ 3/25", zh:"企業確定 + 資料蒐集",               ko:"기업 확정 + 자료수집",                     en:"Company Selection + Data Collection",      s:"active",  o:"ALL"},
+  {period:"3/25 ~ 4/10", zh:"財務報表分析（Layer 1）",            ko:"재무제표 분석（Layer 1）",                 en:"Financial Statement Analysis (Layer 1)",   s:"upcoming",o:"ALL"},
+  {period:"4/13",        zh:"📌 Proposal 提交 Due",               ko:"📌 Proposal 제출 마감",                    en:"📌 Proposal Submission Due",               s:"mile",    o:"ALL"},
+  {period:"4/15 ~ 5/10", zh:"企業估值 + BD 投資評估（Layer 2-3）", ko:"기업가치 평가 + BD 투자평가（Layer 2-3）", en:"Valuation + BD Assessment (Layer 2-3)",    s:"upcoming",o:"ALL"},
+  {period:"5/10 ~ 5/30", zh:"CFO 建議撰寫 + 最終報告（Layer 4）", ko:"CFO 제언 작성 + 최종보고서（Layer 4）",    en:"CFO Recommendation + Final Report (L4)",   s:"upcoming",o:"ALL"},
+  {period:"6/1",         zh:"🎤 最終報告發表",                    ko:"🎤 최종 발표",                             en:"🎤 Final Presentation",                    s:"mile",    o:"ALL"},
+];
+
+const LAYERS = [
+  {
+    no:"Layer 1",icon:"🏦",g:"gl1",
+    zh_t:"財務健康度診斷",ko_t:"재무건전성 진단",en_t:"Financial Health Diagnosis",
+    zh_s:"了解公司「現在在哪裡」",ko_s:"회사의 현재 위치 파악",en_s:"Understand where the company stands",
+    items:[
+      {zh_d:"收益性",ko_d:"수익성",en_d:"Profitability",zh_v:"ROE · 營業利益率 · 淨利率",ko_v:"ROE · 영업이익률 · 순이익률",en_v:"ROE · Operating Margin · Net Margin"},
+      {zh_d:"成長性",ko_d:"성장성",en_d:"Growth",zh_v:"營收成長率 · EPS 成長率",ko_v:"매출성장률 · EPS 성장률",en_v:"Revenue Growth Rate · EPS Growth"},
+      {zh_d:"穩定性",ko_d:"안정성",en_d:"Stability",zh_v:"負債比率 · 利息覆蓋率",ko_v:"부채비율 · 이자보상배율",en_v:"Debt Ratio · Interest Coverage Ratio"},
+      {zh_d:"⭐ 現金流",ko_d:"⭐ 현금흐름",en_d:"⭐ Cash Flow",zh_v:"FCF 自由現金流趨勢（CFO 最重視指標）",ko_v:"FCF 자유현금흐름 추이（CFO 최우선 지표）",en_v:"Free Cash Flow Trend — CFO's #1 Metric"},
+    ],
+    zh_n:"分析期間：2021 ~ 2023 年報（3年縱向比較）",ko_n:"분석기간：2021 ~ 2023 연간보고서（3개년 종적 비교）",en_n:"Period: 2021–2023 Annual Reports (3-Year Longitudinal)",
+  },
+  {
+    no:"Layer 2",icon:"💹",g:"gl2",
+    zh_t:"企業價值評估",ko_t:"기업가치 평가",en_t:"Corporate Valuation",
+    zh_s:"判斷「市場是否正確定價」",ko_s:"시장이 올바르게 가격을 매기는가",en_s:"Is the market pricing the company correctly?",
+    items:[
+      {zh_d:"相對評估",ko_d:"상대평가",en_d:"Relative",zh_v:"PER / EV-EBITDA（vs 豐田 · BMW · Tesla）",ko_v:"PER / EV-EBITDA（vs 도요타 · BMW · Tesla）",en_v:"PER / EV-EBITDA vs Toyota · BMW · Tesla"},
+      {zh_d:"絕對評估",ko_d:"절대평가",en_d:"Absolute",zh_v:"DCF：預測 FCF × WACC → 內在價值",ko_v:"DCF：예측 FCF × WACC → 내재가치",en_v:"DCF: Projected FCF × WACC → Intrinsic Value"},
+      {zh_d:"股價分析",ko_d:"주가분석",en_d:"Stock",zh_v:"股價走勢 vs 財務表現對照",ko_v:"주가 추이 vs 재무실적 비교",en_v:"Stock Price Trend vs Financial Performance"},
+      {zh_d:"結論邏輯",ko_d:"결론논리",en_d:"Logic",zh_v:"兩種方法結果一致 → 結論說服力更強",ko_v:"두 방법 일치 → 결론의 신뢰도 향상",en_v:"Both methods converge = stronger conclusion"},
+    ],
+    zh_n:"WACC 將根據現代汽車實際資本結構計算",ko_n:"WACC는 현대자동차 실제 자본구조 기반으로 산출",en_n:"WACC calculated from Hyundai's actual capital structure",
+  },
+  {
+    no:"Layer 3",icon:"🤖",g:"gl3",
+    zh_t:"Boston Dynamics 投資後評估",ko_t:"Boston Dynamics 투자 사후평가",en_t:"Boston Dynamics Post-Investment Assessment",
+    zh_s:"已完成收購 → 現在評估「IPO 分拆 vs 持有整合」",ko_s:"인수 완료 → 'IPO 분할 vs 통합 보유' 전략 평가",en_s:"Post-acquisition → Evaluate 'Spin-off IPO vs Hold & Integrate'",
+    items:[
+      {zh_d:"投資成本",ko_d:"투자비용",en_d:"Investment Cost",zh_v:"收購價 8.8 億美元（2021）· 至今累計注資 3.28 兆韓元（約 22.5 億美元）",ko_v:"인수가 8.8억 달러（2021）· 총 누적 자본 주입 3.28조 원（약 22.5억 달러）",en_v:"Acquisition: $880M (2021) · Total capital injected: ₩3.28T (~$2.25B) to date"},
+      {zh_d:"財務現狀",ko_d:"재무현황",en_d:"Financials",zh_v:"累計營收 3,907 億韓元 vs 累計虧損 1.38 兆韓元（截至 2025 Q3）",ko_v:"누적매출 3,907억 원 vs 누적손실 1.38조 원（2025년 3분기 기준）",en_v:"Cumulative Revenue ₩390.7B vs Cumulative Losses ₩1.38T (through Q3 2025)"},
+      {zh_d:"IPO 壓力",ko_d:"IPO 압박",en_d:"IPO Pressure",zh_v:"原承諾 4 年內上市（已於 2025/06 到期）· SoftBank Put Option 有效至 2026/06",ko_v:"4년 내 상장 약속（2025년 6월 만료）· SoftBank 풋옵션 2026년 6월까지 행사 가능",en_v:"4-year IPO commitment expired June 2025 · SoftBank put option exercisable until June 2026"},
+      {zh_d:"SOTP 估值",ko_d:"SOTP 가치",en_d:"SOTP",zh_v:"汽車本業 + BD 分別估值加總 vs 整體市值 → 判斷是否存在企業折價",ko_v:"자동차 본업 + BD 별도 가치 합산 vs 시가총액 → 기업 할인 여부 판단",en_v:"Auto Core + BD Standalone → Sum vs Market Cap → Test for Conglomerate Discount"},
+    ],
+    zh_n:"分析師估值：BD 目前隱含估值約 210 ~ 280 億美元；樂觀情境可達 880 ~ 1,030 億美元",ko_n:"애널리스트 추정 BD 가치：현재 210~280억 달러；낙관 시나리오 880~1,030억 달러",en_n:"Analyst BD valuation: current implied $21–28B; bull case $88–103B",
+  },
+  {
+    no:"Layer 4",icon:"🎯",g:"gl4",
+    zh_t:"CFO 最終決策建議",ko_t:"CFO 최종 의사결정 제언",en_t:"CFO Final Decision Recommendation",
+    zh_s:"報告最核心的輸出 — 明確的 Yes/No 決策",ko_s:"보고서의 핵심 산출물 — 명확한 Yes/No 결정",en_s:"The most critical output — a clear Yes/No decision",
+    items:[
+      {zh_d:"企業現況",ko_d:"기업현황",en_d:"Status",zh_v:"高估 / 低估 / 合理定價 → 明確結論",ko_v:"고평가 / 저평가 / 적정평가 → 명확한 결론",en_v:"Overvalued / Undervalued / Fair — Clear Verdict"},
+      {zh_d:"BD 評價",ko_d:"BD 평가",en_d:"BD Verdict",zh_v:"投資是否已反映在市值中？市場給予合理定價了嗎？",ko_v:"투자가 시가총액에 반영됐는가? 시장이 적정하게 평가하는가?",en_v:"Is the BD investment reflected in market cap? Is it fairly priced?"},
+      {zh_d:"策略建議",ko_d:"전략제언",en_d:"Strategy",zh_v:"① 繼續持有整合  ② 推動 Nasdaq IPO  ③ 部分股權出售",ko_v:"① 통합 보유 지속  ② Nasdaq IPO 추진  ③ 일부 지분 매각",en_v:"① Continue Hold & Integrate  ② Pursue Nasdaq IPO  ③ Partial Stake Divestiture"},
+      {zh_d:"資本配置",ko_d:"자본배분",en_d:"Capital",zh_v:"FCF 優先配置建議（R&D / 分紅 / 回購 / BD 再注資）",ko_v:"FCF 우선배분（R&D / 배당 / 자사주 / BD 추가투자）",en_v:"FCF Allocation Priority: R&D / Dividend / Buyback / BD Reinvestment"},
+    ],
+    zh_n:"結論須為明確的策略方向，而非「需要進一步研究」",ko_n:"결론은 '추가 연구 필요'가 아닌 명확한 전략 방향이어야 함",en_n:"Conclusion must be a clear strategic direction, not 'further study needed'",
+  },
+];
+
+const QS = [
+  {
+    no:"Q1",c:"bg-indigo-600",
+    zh_t:"Boston Dynamics 投資是否已合理反映在現代汽車的市值中？",
+    ko_t:"Boston Dynamics 투자가 현대자동차 시가총액에 합리적으로 반영되어 있는가?",
+    en_t:"Is the Boston Dynamics investment reasonably reflected in Hyundai Motor's market capitalization?",
+    zh_d:"現代已完成收購並累計注資 3.28 兆韓元，但 BD 至今持續虧損。本題分析 BD 的市場隱含估值（Implied Value），以及這筆投資是否真正獲得市場認可、被合理計入現代整體股價中。",
+    ko_d:"현대는 인수를 완료하고 총 3.28조 원을 투자했으나 BD는 지속적으로 적자다. 본 문제는 BD의 시장 내재가치（Implied Value）를 분석하고, 이 투자가 시장에서 합리적으로 인정받아 현대 전체 주가에 반영되고 있는지를 분석한다.",
+    en_d:"Hyundai has completed the acquisition and injected ₩3.28T in total capital, yet BD continues to operate at a loss. This question analyzes BD's market-implied value and whether the investment has been rationally recognized and priced into Hyundai's overall stock.",
+    tools:["Implied BD Value（SOTP）","股價 Event Study","市場定價合理性"],
+  },
+  {
+    no:"Q2",c:"bg-cyan-600",
+    zh_t:"現代汽車目前處於高估還是低估狀態？",
+    ko_t:"현대자동차는 현재 고평가인가, 저평가인가?",
+    en_t:"Is Hyundai Motor currently overvalued or undervalued?",
+    zh_d:"透過相對評估法（PER / EV-EBITDA）與絕對評估法（DCF），與豐田、BMW、Tesla 比較，判斷市場定價的合理性，並檢視 BD 投資是否壓縮或放大了整體估值。",
+    ko_d:"상대평가법（PER / EV-EBITDA）과 절대평가법（DCF）을 통해 도요타, BMW, Tesla와 비교하여 시장가격의 적정성을 판단하고, BD 투자가 전체 가치평가를 왜곡하는지 검토한다.",
+    en_d:"Using relative valuation (PER / EV-EBITDA) and absolute valuation (DCF), compare with Toyota, BMW, and Tesla to assess market pricing rationality, and examine whether the BD investment compresses or amplifies overall valuation.",
+    tools:["PER 比較分析","EV/EBITDA","DCF 內在價值"],
+  },
+  {
+    no:"Q3",c:"bg-emerald-600",
+    zh_t:"現代應推動 Boston Dynamics 獨立 Nasdaq 上市，還是繼續整合持有？",
+    ko_t:"현대는 Boston Dynamics의 독립적인 Nasdaq 상장을 추진해야 하는가, 아니면 계속 통합 보유해야 하는가?",
+    en_t:"Should Hyundai pursue an independent Nasdaq IPO for Boston Dynamics, or continue integrated holding?",
+    zh_d:"IPO 上市承諾已於 2025/06 到期，SoftBank Put Option 有效至 2026/06，Nasdaq 上市最早窗口為 2027 年。本題透過 SOTP 估值，判斷分拆上市是否能解鎖現有的企業折價，並對現代 CFO 給出策略建議。",
+    ko_d:"IPO 약속은 2025년 6월에 만료됐고, SoftBank 풋옵션은 2026년 6월까지 행사 가능하며, Nasdaq 상장 최초 시기는 2027년이다. SOTP로 분할 상장이 기존의 기업 할인을 해소할 수 있는지 분석하고 현대 CFO에게 전략 제언을 제시한다.",
+    en_d:"The IPO commitment expired June 2025, the SoftBank put option is exercisable until June 2026, and the earliest Nasdaq listing window is 2027. Using SOTP, this question determines whether a spin-off IPO can unlock the existing conglomerate discount, and delivers a strategic recommendation to Hyundai's CFO.",
+    tools:["SOTP 估值","IPO 可行性分析","Conglomerate Discount 測試"],
+  },
+];
+
+const REFS = [
+  {
+    cat:"zh_c",cat_ko:"공식 발표",cat_en:"Official Announcements",
+    items:[
+      {no:"[1]", title:"Hyundai Motor Group Completes Acquisition of Boston Dynamics from SoftBank", source:"Hyundai Motor Group Official Newsroom", date:"June 21, 2021", url:"https://www.hyundai.com/worldwide/en/newsroom/detail/hyundai-motor-group-completes-acquisition-of-boston-dynamics-from-softbank-0000000516"},
+      {no:"[2]", title:"Hyundai Motor Group to Acquire Controlling Interest in Boston Dynamics", source:"Boston Dynamics Official News", date:"Dec 11, 2020", url:"https://bostondynamics.com/news/hyundai-motor-group-to-acquire-controlling-interest-in-boston-dynamics-from-softbank-group/"},
+      {no:"[3]", title:"Hyundai Motor Group Acquires Boston Dynamics (Post-Closing)", source:"Boston Dynamics Official News", date:"June 21, 2021", url:"https://bostondynamics.com/news/hyundai-motor-group-completes-acquisition-of-boston-dynamics-from-softbank/"},
+    ]
+  },
+  {
+    cat:"zh_c2",cat_ko:"IPO 및 전략 분석",cat_en:"IPO & Strategic Analysis",
+    items:[
+      {no:"[4]", title:"How Boston Dynamics IPO could unlock Hyundai Motor Group's ownership overhaul", source:"The Korea Herald", date:"March 2026", url:"https://www.koreaherald.com/article/10690213"},
+      {no:"[5]", title:"Boston Dynamics Eyes US IPO as Valuation Soars to $28 Billion", source:"Seoul Economic Daily (English)", date:"January 16, 2026", url:"https://en.sedaily.com/finance/2026/01/16/boston-dynamics-eyes-us-ipo-as-valuation-soars-to-28-billion"},
+      {no:"[6]", title:"Boston Dynamics IPO may be in works", source:"The Korea Herald", date:"January 26, 2025", url:"https://www.koreaherald.com/article/10407552"},
+      {no:"[7]", title:"Boston Dynamics — Rights Offering of 1.2 Trillion Won Expected; Potential IPO in 2027/2028 in NASDAQ", source:"Douglas Kim Research (Smartkarma)", date:"August 4, 2025", url:"https://douglasresearch.substack.com/p/boston-dynamics-rights-offering-of"},
+    ]
+  },
+  {
+    cat:"zh_c3",cat_ko:"시장 가치평가 및 경쟁 분석",cat_en:"Valuation & Competitive Analysis",
+    items:[
+      {no:"[8]", title:"Boston Dynamics IPO and $100B Valuation: How It Compares to Tesla Optimus, Figure AI and Humanoid Rivals", source:"RobotToday", date:"March 2026", url:"https://robottoday.com/article/boston-dynamics-ipo-and-100-b-valuation-how-it-compares-to-tesla-optimus-figure-ai-and-humanoid-rivals"},
+      {no:"[9]", title:"Boston Dynamics Stock: Is It Publicly Traded? How to Invest (2026)", source:"UpMarket", date:"March 2026", url:"https://www.upmarket.co/private-markets/pre-ipo/boston-dynamics/"},
+      {no:"[10]", title:"Hyundai Motor $1.1B Acquisition of Boston Dynamics — Deal Analysis", source:"MergerSight", date:"February 17, 2021", url:"https://www.mergersight.com/post/hyundai-motor-1-1bil-acquisition-of-boston-dynamics"},
+      {no:"[11]", title:"Hyundai Buys Boston Dynamics for Nearly $1 Billion. Now What?", source:"IEEE Spectrum", date:"December 2020", url:"https://spectrum.ieee.org/hyundai-buys-boston-dynamics"},
+    ]
+  },
+];
+
+const CAT_LABELS = {
+  zh_c:"官方公告",zh_c2:"IPO 與策略分析",zh_c3:"市場估值與競爭分析",
+};
+
+const gmap = ["gl1","gl2","gl3","gl4","gl5"];
+
+/* ── LANGUAGE CONTENT ── */
+const C = {
+  zh:{
+    nav:{company:"企業概要",purpose:"研究目的",framework:"分析框架",team:"分工時程",refs:"資料來源"},
+    hero:{badge:"財務管理 Term Project Proposal",group:"第 1 組",title:"現代汽車財務分析",subtitle:"與企業價值評估",desc:"Boston Dynamics 投資後評估 × Nasdaq IPO 決策分析",course:"財務管理",due:"提交期限：2025年4月13日（週一）18:30",team:"小組報告"},
+    stats:[
+      {l:"企業",v:"Hyundai Motor",s:"現代汽車（KRX: 005380）"},
+      {l:"分析視角",v:"CFO",s:"首席財務長決策框架"},
+      {l:"核心議題",v:"BD IPO 決策",s:"2027 Nasdaq 上市評估"},
+      {l:"估值方法",v:"DCF + SOTP",s:"雙重驗證 · 企業折價測試"},
+    ],
+    context_title:"研究背景與當前局勢",
+    context:"現代汽車集團已於 2021 年 6 月完成對 Boston Dynamics（BD）的收購，持股約 80%。然而 BD 自收購以來持續虧損，且當初承諾的「4 年內上市」已於 2025 年 6 月到期未能履行，SoftBank 的賣出選擇權（Put Option）有效至 2026 年 6 月。2026 年 1 月 CES 展上 Atlas 機器人引發全球關注，Nasdaq 最早上市窗口預估為 2027 年。本研究以 CFO 視角，在這個關鍵決策時間點，對現代汽車的財務健康與企業估值進行系統性分析，並就「BD 分拆上市 vs 繼續整合」提出有根據的策略建議。",
+    key_facts_title:"關鍵事實數據",
+    key_facts:[
+      {icon:"💰",label:"2021 收購價",value:"8.8 億美元（BD 整體估值 11 億美元）"},
+      {icon:"💸",label:"累計注資總額",value:"3.28 兆韓元（約 22.5 億美元）"},
+      {icon:"📉",label:"BD 累計虧損",value:"1.38 兆韓元（截至 2025 Q3）"},
+      {icon:"📊",label:"BD 現隱含估值",value:"210 ~ 280 億美元（分析師估計）"},
+      {icon:"🎯",label:"樂觀情境估值",value:"最高達 880 ~ 1,030 億美元"},
+      {icon:"⏰",label:"IPO 最早窗口",value:"2027 年 Nasdaq 掛牌"},
+    ],
+    cr_title:"企業選定理由",cr_sub:"為什麼選擇現代汽車（Hyundai Motor）？",
+    reasons:[
+      {icon:"🎯",t:"高度時效性",   d:"BD IPO 決策正處關鍵視窗期（SoftBank Put Option 2026/06 到期），選題具備高度現實意義，不是假設性分析。"},
+      {icon:"📊",t:"數據完整性",   d:"上市公司（KRX: 005380），年報、季報、分析師報告資料完整，BD 財務數據亦可透過現代集團關聯公司報告中提取。"},
+      {icon:"🔬",t:"學術對應性",   d:"投資後評估 × 企業估值 × 資本配置決策，三大主題完全對應財務管理課程核心框架。"},
+      {icon:"💡",t:"CFO 決策真實性",d:"收購已完成、IPO 窗口已開啟、分析師估值懸殊，這正是真實 CFO 在 2026 年必須面對的資本決策情境。"},
+    ],
+    ov_t:"企業基本資料",
+    ov:[
+      {l:"企業全名",v:"現代汽車株式會社（현대자동차）"},
+      {l:"創立年份",v:"1967 年"},
+      {l:"總部位置",v:"韓國首爾特別市瑞草區"},
+      {l:"股票代碼",v:"KRX: 005380 / OTC: HYMTF"},
+      {l:"主要業務",v:"乘用車 · 商用車 · 零部件 · 未來移動（Boston Dynamics）"},
+      {l:"BD 持股（集團合計）",v:"約 68%（現代集團各子公司合計）+ 鄭義宣會長個人 22.6%"},
+      {l:"SoftBank 剩餘持股",v:"約 9.5%（Put Option 有效至 2026/06）"},
+      {l:"2023 年營收",v:"約 162.7 兆韓元（約 1,230 億美元）"},
+      {l:"全球排名",v:"全球前 10 大汽車製造商"},
+    ],
+    mkt_t:"市場現況",
+    mkt:[
+      {icon:"📈",l:"2024 市值",v:"約 40 兆韓元"},
+      {icon:"🤖",l:"BD 分析師估值",v:"210 ~ 280 億美元"},
+      {icon:"🏭",l:"全球工廠",v:"14 國 · 33 座工廠"},
+      {icon:"👥",l:"員工人數（2023）",v:"約 120,000 人"},
+    ],
+    pur_t:"研究目的",pur_s:"以 CFO 視角在 BD IPO 決策視窗正式開啟的當下進行系統性評估",
+    cfo_i:"本研究站在 CFO（首席財務長）的決策立場，以現代汽車已完成 BD 收購並持續注資、而 Nasdaq IPO 窗口正式開啟為背景，透過財務報表分析與企業估值模型進行系統性評估，最終對「繼續整合 vs 推動 IPO 分拆」提出有根據的策略建議。CFO 做決策，本質上只關心三件事：",
+    cfo3:[
+      {no:"01",q:"這家公司值多少錢？",tool:"DCF / PER / EV-EBITDA"},
+      {no:"02",q:"BD 這筆錢花得值不值？",tool:"投資後評估 + SOTP 折價測試"},
+      {no:"03",q:"接下來怎麼辦？",tool:"IPO 分拆 vs 持有整合 策略建議"},
+    ],
+    q_t:"三大核心研究問題",
+    out_t:"預期輸出成果",
+    outs:["明確的高估 / 低估 / 合理定價判斷","BD 投資是否已合理反映在市值中的結論","CFO 視角的明確策略建議（推動 IPO / 繼續持有 / 部分退出）","完整財務數據支撐的策略性報告"],
+    fw_t:"四層 CFO 分析框架",fw_s:"系統化的企業價值評估路徑",
+    flow:["財務健康診斷","企業估值","BD 投資評估","CFO 決策建議"],
+    sotp_t:"關鍵方法：SOTP（Sum-of-the-Parts）",
+    sotp_d:"SOTP 估值法將現代汽車拆解為「汽車本業」與「Boston Dynamics」兩個獨立部分，分別估值後加總，再與整體市值比較。若加總值高於市值，代表市場存在「企業折價（Conglomerate Discount）」，分拆上市可能是解鎖隱藏價值的有效策略。鑒於分析師對 BD 估值高達 210 ~ 1,030 億美元的巨大分歧，SOTP 分析對本研究尤為關鍵。",
+    sotp_a:"汽車本業 DCF",sotp_b:"BD 獨立估值",sotp_c:"整體市值",
+    team_t:"團隊分工與時程計劃",team_s:"小組成員全員參與，全程協同推進",
+    g_label:"第 1 組",mem_t:"成員名單",role_h:"負責事項",
+    role_all:"全部環節（資料蒐集 · 財務分析 · 估值分析 · 報告撰寫）",
+    tl_t:"時程安排",s_active:"進行中",s_mile:"重要節點",s_up:"待開始",
+    ref_t:"資料來源",ref_s:"本 Proposal 引用之數據與報告來源",
+    ref_note:"以下來源為 Proposal 階段所引用。正式報告將補充現代汽車歷年年報（2021-2023）、韓國交易所（KRX）財務數據，以及相關學術文獻。",
+    ref_visit:"前往來源",
+    ft:"現代汽車財務分析 Proposal",
+    ft_sub:"財務管理 Term Project｜第 1 組：ZHAOJIA",
+    cfo_per:"CFO 視角",
+  },
+  ko:{
+    nav:{company:"기업개요",purpose:"연구목적",framework:"분석프레임",team:"역할일정",refs:"참고자료"},
+    hero:{badge:"재무관리 Term Project Proposal",group:"1조",title:"현대자동차 재무분석",subtitle:"및 기업가치 평가",desc:"Boston Dynamics 투자 사후평가 × Nasdaq IPO 의사결정 분석",course:"재무관리",due:"제출기한：2025년 4월 13일（월）오후 6시 30분",team:"팀 프로젝트"},
+    stats:[
+      {l:"기업",v:"Hyundai Motor",s:"현대자동차（KRX: 005380）"},
+      {l:"분석시각",v:"CFO",s:"최고재무책임자 의사결정 프레임"},
+      {l:"핵심이슈",v:"BD IPO 의사결정",s:"2027 Nasdaq 상장 평가"},
+      {l:"평가방법",v:"DCF + SOTP",s:"이중검증 · 기업 할인 테스트"},
+    ],
+    context_title:"연구 배경 및 현황",
+    context:"현대자동차그룹은 2021년 6월 Boston Dynamics（BD） 지분 약 80%를 인수 완료했다. 그러나 BD는 인수 이후 지속적으로 적자를 기록했으며, 당초 약속한 '4년 내 상장'은 2025년 6월 기한이 만료되었고, SoftBank의 풋옵션은 2026년 6월까지 행사 가능하다. 2026년 1월 CES에서 Atlas 로봇이 글로벌 주목을 받으면서 Nasdaq 최초 상장 가능 시기는 2027년으로 예상된다. 본 연구는 이 핵심 의사결정 시점에서 CFO 관점으로 현대자동차의 재무건전성과 기업가치를 체계적으로 분석하고, 'BD 분할 상장 vs 통합 보유'에 대한 근거 있는 전략 제언을 제시한다.",
+    key_facts_title:"핵심 데이터",
+    key_facts:[
+      {icon:"💰",label:"2021 인수가",value:"8.8억 달러（BD 전체 가치 11억 달러）"},
+      {icon:"💸",label:"총 누적 자본 주입",value:"3.28조 원（약 22.5억 달러）"},
+      {icon:"📉",label:"BD 누적 손실",value:"1.38조 원（2025년 3분기 기준）"},
+      {icon:"📊",label:"BD 현재 내재가치",value:"210~280억 달러（애널리스트 추정）"},
+      {icon:"🎯",label:"낙관 시나리오 가치",value:"최대 880~1,030억 달러"},
+      {icon:"⏰",label:"IPO 최조 시기",value:"2027년 Nasdaq 상장"},
+    ],
+    cr_title:"기업 선정 이유",cr_sub:"왜 현대자동차（Hyundai Motor）를 선택했는가?",
+    reasons:[
+      {icon:"🎯",t:"높은 시의성",      d:"BD IPO 의사결정이 핵심 윈도우에 있으며（SoftBank 풋옵션 2026년 6월 만료）, 가상이 아닌 실제 진행 중인 상황이다."},
+      {icon:"📊",t:"풍부한 데이터",    d:"상장기업（KRX: 005380）으로서 연간보고서, 분기보고서, 애널리스트 리포트 등이 완비되어 있으며, BD 재무 데이터도 현대 관계사 공시에서 추출 가능하다."},
+      {icon:"🔬",t:"학문적 연관성",    d:"투자 사후평가 × 기업가치평가 × 자본배분 의사결정, 세 가지 주제가 재무관리 핵심 프레임워크와 완벽히 일치한다."},
+      {icon:"💡",t:"CFO 현실 의사결정", d:"인수 완료, IPO 윈도우 개방, 애널리스트 가치 추정의 극적인 차이—이것이 2026년 실제 CFO가 직면하는 자본 의사결정 상황이다."},
+    ],
+    ov_t:"기업 기본 정보",
+    ov:[
+      {l:"기업명",v:"현대자동차주식회사"},
+      {l:"설립연도",v:"1967년"},
+      {l:"본사 위치",v:"대한민국 서울특별시 서초구"},
+      {l:"주식 코드",v:"KRX: 005380 / OTC: HYMTF"},
+      {l:"주요 사업",v:"승용차 · 상용차 · 부품 · 미래 모빌리티（Boston Dynamics）"},
+      {l:"BD 지분（그룹 합계）",v:"약 68%（현대그룹 관계사 합계）+ 정의선 회장 개인 22.6%"},
+      {l:"SoftBank 잔여 지분",v:"약 9.5%（풋옵션 2026년 6월까지 행사 가능）"},
+      {l:"2023년 매출",v:"약 162.7조 원（약 1,230억 달러）"},
+      {l:"글로벌 순위",v:"세계 10대 자동차 제조사"},
+    ],
+    mkt_t:"시장 현황",
+    mkt:[
+      {icon:"📈",l:"2024 시가총액",v:"약 40조 원"},
+      {icon:"🤖",l:"BD 애널리스트 추정가치",v:"210~280억 달러"},
+      {icon:"🏭",l:"글로벌 공장",v:"14개국 · 33개 공장"},
+      {icon:"👥",l:"임직원 수（2023）",v:"약 12만 명"},
+    ],
+    pur_t:"연구 목적",pur_s:"BD IPO 의사결정 윈도우가 열린 현 시점에서 CFO 시각으로 체계적 평가 실시",
+    cfo_i:"본 연구는 CFO（최고재무책임자）의 의사결정 관점에서, 현대자동차가 BD 인수를 완료하고 지속 투자 중인 상황에서 Nasdaq IPO 윈도우가 공식적으로 열린 배경을 바탕으로, 재무제표 분석과 기업가치 평가 모델을 통해 체계적으로 평가하고 '통합 보유 vs IPO 분할 추진'에 대한 전략 제언을 도출한다. CFO의 의사결정은 본질적으로 세 가지에 집중된다：",
+    cfo3:[
+      {no:"01",q:"이 회사는 얼마나 가치 있는가?",    tool:"DCF / PER / EV-EBITDA"},
+      {no:"02",q:"BD 투자는 제 값을 하는가?",         tool:"투자 사후평가 + SOTP 할인 테스트"},
+      {no:"03",q:"다음 행동은 무엇인가?",             tool:"IPO 분할 vs 통합 보유 전략 제언"},
+    ],
+    q_t:"세 가지 핵심 연구 문제",
+    out_t:"예상 산출물",
+    outs:["명확한 고평가 / 저평가 / 적정평가 판단","BD 투자가 시가총액에 합리적으로 반영됐는지 결론","CFO 관점의 명확한 전략 제언（IPO 추진 / 보유 지속 / 일부 매각）","재무 데이터로 뒷받침된 전략 보고서"],
+    fw_t:"4단계 CFO 분석 프레임워크",fw_s:"체계적인 기업가치 평가 경로",
+    flow:["재무건전성 진단","기업가치 평가","BD 투자 사후평가","CFO 의사결정 제언"],
+    sotp_t:"핵심 방법론：SOTP（Sum-of-the-Parts）",
+    sotp_d:"SOTP 가치평가는 현대자동차를 '자동차 본업'과 'Boston Dynamics'로 분리하여 각각 독립적으로 가치를 산출한 뒤 합산하고, 이를 전체 시가총액과 비교한다. 합산 가치가 시가총액을 초과하면 '기업집단 할인（Conglomerate Discount）'이 존재한다는 의미이며, 분할 상장이 숨겨진 가치를 해제할 수 있다. BD에 대한 애널리스트 가치 추정이 210억 달러에서 1,030억 달러까지 극단적으로 분산되어 있는 만큼, SOTP 분석은 본 연구의 핵심이다.",
+    sotp_a:"자동차본업 DCF",sotp_b:"BD 독립가치",sotp_c:"전체 시가총액",
+    team_t:"팀 역할 및 일정 계획",team_s:"전 구성원이 전 단계에 협력하여 진행",
+    g_label:"1조",mem_t:"팀원 명단",role_h:"담당 업무",
+    role_all:"전 과정 참여（자료수집 · 재무분석 · 가치평가 · 보고서 작성）",
+    tl_t:"일정 계획",s_active:"진행 중",s_mile:"주요 마일스톤",s_up:"예정",
+    ref_t:"참고자료",ref_s:"본 Proposal에서 인용한 데이터 및 보고서 출처",
+    ref_note:"아래 출처는 Proposal 단계에서 인용된 것이다. 최종 보고서에는 현대자동차 연간보고서（2021-2023）, 한국거래소（KRX）재무데이터 및 관련 학술문헌이 추가될 예정이다.",
+    ref_visit:"출처 방문",
+    ft:"현대자동차 재무분석 Proposal",
+    ft_sub:"재무관리 Term Project｜1조：ZHAOJIA",
+    cfo_per:"CFO 시각",
+  },
+  en:{
+    nav:{company:"Company",purpose:"Purpose",framework:"Framework",team:"Team & Schedule",refs:"References"},
+    hero:{badge:"Financial Management Term Project Proposal",group:"Group 1",title:"Hyundai Motor Financial Analysis",subtitle:"& Corporate Valuation",desc:"Boston Dynamics Post-Investment Assessment × Nasdaq IPO Decision Analysis",course:"Financial Management",due:"Due: April 13, 2025 (Mon) 18:30",team:"Team Project"},
+    stats:[
+      {l:"Company",v:"Hyundai Motor",s:"현대자동차（KRX: 005380）"},
+      {l:"Perspective",v:"CFO",s:"Chief Financial Officer Framework"},
+      {l:"Core Issue",v:"BD IPO Decision",s:"2027 Nasdaq Listing Assessment"},
+      {l:"Valuation",v:"DCF + SOTP",s:"Dual Verification · Discount Test"},
+    ],
+    context_title:"Research Background & Current Situation",
+    context:"Hyundai Motor Group completed its acquisition of an ~80% stake in Boston Dynamics (BD) in June 2021. However, BD has recorded continuous operating losses since acquisition, and the original 4-year IPO commitment expired in June 2025 without fulfillment, granting SoftBank a put option exercisable until June 2026. After Atlas drew global attention at CES 2026, the earliest Nasdaq listing window is now projected for 2027. At this critical decision-making juncture, this study adopts a CFO perspective to systematically evaluate Hyundai Motor's financial health and corporate valuation, delivering a grounded strategic recommendation on 'BD Spin-off IPO vs Continued Integrated Holding.'",
+    key_facts_title:"Key Data Points",
+    key_facts:[
+      {icon:"💰",label:"2021 Acquisition Price",value:"$880M (BD total valuation: $1.1B)"},
+      {icon:"💸",label:"Total Capital Injected",value:"₩3.28T (~$2.25B) to date"},
+      {icon:"📉",label:"BD Cumulative Losses",value:"₩1.38T (through Q3 2025)"},
+      {icon:"📊",label:"BD Implied Value (Current)",value:"$21–28B (analyst estimates)"},
+      {icon:"🎯",label:"Bull Case Valuation",value:"Up to $88–103B"},
+      {icon:"⏰",label:"Earliest IPO Window",value:"2027 Nasdaq Listing"},
+    ],
+    cr_title:"Why We Selected Hyundai Motor",cr_sub:"Rationale for company selection",
+    reasons:[
+      {icon:"🎯",t:"High Timeliness",          d:"The BD IPO decision is at a critical window (SoftBank put option expires June 2026) — this is real, ongoing decision-making, not a hypothetical analysis."},
+      {icon:"📊",t:"Rich Data Availability",    d:"As a listed company (KRX: 005380), Hyundai's annual/quarterly filings and analyst coverage are comprehensive; BD financials are extractable from Hyundai affiliate disclosures."},
+      {icon:"🔬",t:"Academic Alignment",        d:"Post-investment assessment × Corporate valuation × Capital allocation — all three themes map directly to the core Financial Management curriculum."},
+      {icon:"💡",t:"Real CFO Decision Context", d:"Acquisition complete, IPO window open, extreme analyst valuation divergence — this is precisely the capital decision scenario a real CFO faces in 2026."},
+    ],
+    ov_t:"Company Overview",
+    ov:[
+      {l:"Full Name",v:"Hyundai Motor Company (현대자동차)"},
+      {l:"Founded",v:"1967"},
+      {l:"Headquarters",v:"Seocho-gu, Seoul, South Korea"},
+      {l:"Stock Code",v:"KRX: 005380 / OTC: HYMTF"},
+      {l:"Core Business",v:"Passenger Cars · Commercial Vehicles · Parts · Future Mobility (Boston Dynamics)"},
+      {l:"BD Ownership (Group)",v:"~68% (Hyundai Group affiliates combined) + Chairman Chung: 22.6% personal"},
+      {l:"SoftBank Remaining Stake",v:"~9.5% (put option exercisable until June 2026)"},
+      {l:"2023 Revenue",v:"~KRW 162.7T (~USD 123B)"},
+      {l:"Global Ranking",v:"Top 10 Global Automaker"},
+    ],
+    mkt_t:"Market Snapshot",
+    mkt:[
+      {icon:"📈",l:"2024 Market Cap",v:"~KRW 40 trillion"},
+      {icon:"🤖",l:"BD Analyst Valuation",v:"$21–28B (current)"},
+      {icon:"🏭",l:"Global Plants",v:"14 Countries · 33 Plants"},
+      {icon:"👥",l:"Employees (2023)",v:"~120,000"},
+    ],
+    pur_t:"Research Purpose",pur_s:"A systematic CFO-perspective evaluation as the BD IPO decision window officially opens",
+    cfo_i:"This study adopts the decision-making perspective of a CFO (Chief Financial Officer), using financial statement analysis and valuation models to systematically assess Hyundai Motor's financial health and intrinsic value against the backdrop of a completed BD acquisition and an officially open Nasdaq IPO window. The ultimate output is a grounded strategic recommendation on 'Integrated Holding vs Spin-off IPO.' At its core, a CFO cares about three things:",
+    cfo3:[
+      {no:"01",q:"What is this company actually worth?",  tool:"DCF / PER / EV-EBITDA"},
+      {no:"02",q:"Is the BD investment paying off?",       tool:"Post-Investment Review + SOTP Discount Test"},
+      {no:"03",q:"What should be done next?",             tool:"Spin-off IPO vs Hold & Integrate — Strategic Recommendation"},
+    ],
+    q_t:"Three Core Research Questions",
+    out_t:"Expected Deliverables",
+    outs:["A clear verdict: overvalued / undervalued / fairly valued","Conclusion on whether BD investment is rationally reflected in market cap","A clear CFO-perspective strategic recommendation (pursue IPO / continue holding / partial exit)","A strategy report fully supported by financial data"],
+    fw_t:"4-Layer CFO Analysis Framework",fw_s:"A systematic path to corporate value assessment",
+    flow:["Financial Health","Valuation","BD Assessment","CFO Decision"],
+    sotp_t:"Key Methodology: SOTP (Sum-of-the-Parts)",
+    sotp_d:"SOTP valuation disaggregates Hyundai Motor into two independent components — 'Auto Core' and 'Boston Dynamics' — values each separately, then compares the sum against overall market capitalization. If SOTP exceeds market cap, a 'Conglomerate Discount' exists, suggesting a spin-off may unlock hidden value. Given the extreme divergence in analyst BD valuations ($21B to $103B), SOTP analysis is central to this research.",
+    sotp_a:"Auto Core DCF",sotp_b:"BD Standalone Value",sotp_c:"Total Market Cap",
+    team_t:"Team Roles & Project Schedule",team_s:"All members collaborate across all phases",
+    g_label:"Group 1",mem_t:"Team Members",role_h:"Responsibilities",
+    role_all:"All Phases (Data Collection · Financial Analysis · Valuation · Report Writing)",
+    tl_t:"Project Timeline",s_active:"In Progress",s_mile:"Key Milestone",s_up:"Upcoming",
+    ref_t:"References",ref_s:"Data sources and reports cited in this Proposal",
+    ref_note:"The sources below are cited at the Proposal stage. The final report will additionally incorporate Hyundai Motor Annual Reports (2021–2023), KRX financial data, and relevant academic literature.",
+    ref_visit:"Visit Source",
+    ft:"Hyundai Motor CFO Analysis Proposal",
+    ft_sub:"Financial Management Term Project | Group 1: ZHAOJIA",
+    cfo_per:"CFO Perspective",
+  },
+};
+
+const CAT_BY_LANG = {
+  zh:{zh_c:"官方公告",zh_c2:"IPO 與策略分析",zh_c3:"市場估值與競爭分析"},
+  ko:{zh_c:"공식 발표",zh_c2:"IPO 및 전략 분석",zh_c3:"시장 가치평가 및 경쟁 분석"},
+  en:{zh_c:"Official Announcements",zh_c2:"IPO & Strategic Analysis",zh_c3:"Valuation & Competitive Analysis"},
+};
+
+/* ── APP ── */
+function App(){
+  const [lang,setLang] = useState('zh');
+  const [tab,setTab]   = useState('company');
+  const t = C[lang];
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+
+      {/* HERO */}
+      <header className="gh text-white px-6 py-10 relative overflow-hidden">
+        <div className="absolute inset-0 pointer-events-none">
+          <div className="absolute top-0 right-0 w-96 h-96 bg-blue-400 opacity-10 rounded-full blur-3xl translate-x-1/2 -translate-y-1/2"/>
+          <div className="absolute bottom-0 left-0 w-64 h-64 bg-indigo-400 opacity-10 rounded-full blur-3xl -translate-x-1/2 translate-y-1/2"/>
+        </div>
+        <div className="max-w-6xl mx-auto relative z-10">
+          <div className="flex justify-between items-start mb-6 flex-wrap gap-3">
+            <div className="flex items-center gap-3 flex-wrap">
+              <span className="text-xs font-black tracking-widest text-blue-300 uppercase">{t.hero.badge}</span>
+              <span className="bdg bg-white/20 text-white">{t.hero.group}</span>
+            </div>
+            <div className="flex gap-1">
+              {['zh','ko','en'].map(l=>(
+                <button key={l} onClick={()=>setLang(l)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-black transition ${lang===l?'bg-white text-indigo-700':'text-white/50 hover:text-white hover:bg-white/10'}`}>
+                  {l.toUpperCase()}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="grid md:grid-cols-2 gap-8 items-center">
+            <div>
+              <h1 className="text-4xl md:text-5xl font-black leading-tight mb-1">{t.hero.title}</h1>
+              <h2 className="text-2xl md:text-3xl font-black text-blue-300 mb-4">{t.hero.subtitle}</h2>
+              <p className="text-base text-white/70 mb-6">{t.hero.desc}</p>
+              <div className="flex flex-wrap gap-2">
+                <span className="bdg bg-white/10 text-white">📚 {t.hero.course}</span>
+                <span className="bdg bg-white/10 text-white">👥 {t.hero.team}</span>
+                <span className="bdg bg-red-500/80 text-white">⏰ {t.hero.due}</span>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              {t.stats.map((s,i)=>(
+                <div key={i} className="bg-white/10 rounded-2xl p-4 backdrop-blur-sm">
+                  <div className="text-xs text-white/50 font-bold mb-1">{s.l}</div>
+                  <div className="text-base font-black text-white leading-tight">{s.v}</div>
+                  <div className="text-xs text-blue-300 mt-0.5">{s.s}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* TAB NAV */}
+      <div className="sticky top-0 z-40 bg-white border-b border-slate-200 shadow-sm">
+        <div className="max-w-6xl mx-auto px-6 py-3 flex gap-2 overflow-x-auto">
+          {Object.entries(t.nav).map(([k,v])=>(
+            <button key={k} onClick={()=>setTab(k)}
+              className={`px-5 py-2 rounded-full text-sm font-black whitespace-nowrap transition ${tab===k?'tab-active':'tab-inactive'}`}>
+              {v}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="max-w-6xl mx-auto px-6 py-10">
+
+        {/* ══ COMPANY ══ */}
+        {tab==='company' && (
+          <div className="space-y-8">
+            {/* Context banner */}
+            <div className="data-highlight text-white rounded-2xl p-6">
+              <h3 className="font-black text-lg mb-2 text-blue-200">📍 {t.context_title}</h3>
+              <p className="text-sm text-white/85 leading-relaxed">{t.context}</p>
+            </div>
+
+            {/* Key facts grid */}
+            <div>
+              <h3 className="text-xl font-black text-slate-800 mb-4">📊 {t.key_facts_title}</h3>
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                {t.key_facts.map((kf,i)=>(
+                  <div key={i} className="lcard bg-white rounded-2xl p-4 border border-slate-200">
+                    <div className="text-2xl mb-2">{kf.icon}</div>
+                    <div className="text-xs font-black text-slate-400 mb-1">{kf.label}</div>
+                    <div className="text-sm font-black text-slate-800 leading-snug">{kf.value}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Selection reasons */}
+            <div>
+              <h2 className="text-3xl font-black text-slate-800 mb-1">{t.cr_title}</h2>
+              <p className="text-slate-500 mb-4">{t.cr_sub}</p>
+              <div className="grid md:grid-cols-2 gap-4">
+                {t.reasons.map((r,i)=>(
+                  <div key={i} className="lcard bg-white rounded-2xl p-6 border border-slate-200">
+                    <div className="text-3xl mb-3">{r.icon}</div>
+                    <h3 className="text-lg font-black text-slate-800 mb-2">{r.t}</h3>
+                    <p className="text-sm text-slate-500 leading-relaxed">{r.d}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Overview table */}
+            <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+              <div className="px-6 py-4 bg-slate-800"><h3 className="text-white font-black">{t.ov_t}</h3></div>
+              <div className="divide-y divide-slate-100">
+                {t.ov.map((x,i)=>(
+                  <div key={i} className="flex items-start px-6 py-3 hover:bg-slate-50 transition">
+                    <span className="w-48 text-xs font-black text-slate-400 uppercase tracking-wide shrink-0 pt-0.5">{x.l}</span>
+                    <span className="text-sm font-bold text-slate-700">{x.v}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Market stats */}
+            <div>
+              <h3 className="text-xl font-black text-slate-800 mb-4">{t.mkt_t}</h3>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                {t.mkt.map((m,i)=>(
+                  <div key={i} className="lcard bg-white rounded-2xl p-5 border border-slate-200 text-center">
+                    <div className="text-2xl mb-2">{m.icon}</div>
+                    <div className="text-xs text-slate-400 font-bold mb-1">{m.l}</div>
+                    <div className="text-sm font-black text-slate-800">{m.v}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ══ PURPOSE ══ */}
+        {tab==='purpose' && (
+          <div className="space-y-8">
+            <div>
+              <h2 className="text-3xl font-black text-slate-800 mb-1">{t.pur_t}</h2>
+              <p className="text-slate-500">{t.pur_s}</p>
+            </div>
+            <div className="bg-gradient-to-br from-indigo-600 to-purple-700 text-white rounded-3xl p-8">
+              <div className="flex items-start gap-4 mb-6">
+                <div className="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center text-2xl shrink-0">👔</div>
+                <p className="text-white/90 leading-relaxed text-sm">{t.cfo_i}</p>
+              </div>
+              <div className="grid md:grid-cols-3 gap-4">
+                {t.cfo3.map((c,i)=>(
+                  <div key={i} className="bg-white/10 rounded-2xl p-4 backdrop-blur-sm">
+                    <div className="text-3xl font-black text-blue-200 mb-2">{c.no}</div>
+                    <div className="text-white font-black mb-2 text-sm leading-snug">{c.q}</div>
+                    <span className="bdg bg-white/20 text-white/80">{c.tool}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div>
+              <h3 className="text-xl font-black text-slate-800 mb-4">{t.q_t}</h3>
+              <div className="space-y-4">
+                {QS.map((q,i)=>(
+                  <div key={i} className="qcard bg-white rounded-2xl p-6">
+                    <div className="flex items-start gap-5">
+                      <div className={`w-12 h-12 ${q.c} rounded-2xl flex items-center justify-center text-white font-black text-sm shrink-0`}>{q.no}</div>
+                      <div className="flex-1">
+                        <h4 className="font-black text-slate-800 mb-2 text-lg leading-snug">{q[`${lang}_t`]||q.zh_t}</h4>
+                        <p className="text-sm text-slate-500 leading-relaxed mb-3">{q[`${lang}_d`]||q.zh_d}</p>
+                        <div className="flex flex-wrap gap-2">
+                          {q.tools.map((tt,j)=><span key={j} className="bdg bg-slate-100 text-slate-600">{tt}</span>)}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="bg-slate-800 text-white rounded-2xl p-6">
+              <h3 className="font-black text-lg mb-4">📋 {t.out_t}</h3>
+              <div className="grid md:grid-cols-2 gap-3">
+                {t.outs.map((o,i)=>(
+                  <div key={i} className="flex items-start gap-3 bg-white/10 rounded-xl p-3">
+                    <span className="text-indigo-400 font-black shrink-0">✓</span>
+                    <span className="text-sm text-white/80">{o}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ══ FRAMEWORK ══ */}
+        {tab==='framework' && (
+          <div className="space-y-8">
+            <div>
+              <h2 className="text-3xl font-black text-slate-800 mb-1">{t.fw_t}</h2>
+              <p className="text-slate-500">{t.fw_s}</p>
+            </div>
+            <div className="flex items-center gap-2 overflow-x-auto pb-2">
+              {t.flow.map((f,i)=>(
+                <React.Fragment key={i}>
+                  <div className="flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-4 py-2 whitespace-nowrap shrink-0 shadow-sm">
+                    <span className={`w-6 h-6 rounded-full text-white text-xs font-black flex items-center justify-center ${gmap[i]}`}>{i+1}</span>
+                    <span className="text-sm font-bold text-slate-700">{f}</span>
+                  </div>
+                  {i<t.flow.length-1 && <span className="text-slate-400 font-black text-lg shrink-0">→</span>}
+                </React.Fragment>
+              ))}
+            </div>
+            <div className="grid md:grid-cols-2 gap-6">
+              {LAYERS.map((layer,i)=>(
+                <div key={i} className="lcard bg-white rounded-3xl border border-slate-200 overflow-hidden">
+                  <div className={`${layer.g} p-5 text-white`}>
+                    <div className="flex justify-between items-start mb-2">
+                      <span className="text-2xl">{layer.icon}</span>
+                      <span className="text-xs font-black bg-white/20 px-3 py-1 rounded-full">{layer.no}</span>
+                    </div>
+                    <h3 className="text-xl font-black mb-1">{layer[`${lang}_t`]||layer.zh_t}</h3>
+                    <p className="text-white/80 text-sm">{layer[`${lang}_s`]||layer.zh_s}</p>
+                  </div>
+                  <div className="p-5 space-y-2">
+                    {layer.items.map((item,j)=>(
+                      <div key={j} className="flex items-start gap-3 p-3 bg-slate-50 rounded-xl">
+                        <span className="text-xs font-black text-slate-400 w-24 shrink-0 pt-0.5 leading-tight">{item[`${lang}_d`]||item.zh_d}</span>
+                        <span className="text-sm text-slate-700 font-bold leading-snug">{item[`${lang}_v`]||item.zh_v}</span>
+                      </div>
+                    ))}
+                    <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl mt-2">
+                      <p className="text-xs text-amber-800 font-bold">💡 {layer[`${lang}_n`]||layer.zh_n}</p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 rounded-2xl p-6">
+              <h3 className="font-black text-emerald-800 mb-3">🔍 {t.sotp_t}</h3>
+              <p className="text-sm text-emerald-700 leading-relaxed mb-4">{t.sotp_d}</p>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="bdg bg-emerald-600 text-white">{t.sotp_a}</span>
+                <span className="text-emerald-700 font-black">+</span>
+                <span className="bdg bg-teal-600 text-white">{t.sotp_b}</span>
+                <span className="text-emerald-700 font-black">vs</span>
+                <span className="bdg bg-slate-700 text-white">{t.sotp_c}</span>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ══ TEAM ══ */}
+        {tab==='team' && (
+          <div className="space-y-8">
+            <div>
+              <h2 className="text-3xl font-black text-slate-800 mb-1">{t.team_t}</h2>
+              <p className="text-slate-500">{t.team_s}</p>
+            </div>
+            <div className="flex items-center gap-3 bg-indigo-50 border border-indigo-200 rounded-2xl px-6 py-4">
+              <div className="w-12 h-12 gl1 rounded-2xl flex items-center justify-center text-white font-black text-xl shrink-0">1</div>
+              <div>
+                <div className="text-xs font-black text-indigo-400 uppercase tracking-widest">{t.g_label}</div>
+                <div className="font-black text-slate-800 text-base md:text-lg">ZHAOJIA</div>
+              </div>
+            </div>
+            <div>
+              <h3 className="text-xl font-black text-slate-800 mb-4">{t.mem_t}</h3>
+              <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+                <div className="grid grid-cols-12 px-6 py-3 bg-slate-100 text-xs font-black text-slate-500 uppercase tracking-wide">
+                  <span className="col-span-1">#</span>
+                  <span className="col-span-4">{t.mem_t}</span>
+                  <span className="col-span-7">{t.role_h}</span>
+                </div>
+                {MEMBERS.map((m,i)=>(
+                  <div key={i} className="grid grid-cols-12 px-6 py-4 border-t border-slate-100 hover:bg-slate-50 transition items-center">
+                    <span className="col-span-1">
+                      <span className={`w-7 h-7 rounded-full flex items-center justify-center text-white font-black text-xs ${gmap[i]}`}>{m.id}</span>
+                    </span>
+                    <span className="col-span-4 font-black text-slate-800 text-sm">{m.name}</span>
+                    <span className="col-span-7 text-sm text-slate-500">{t.role_all}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div>
+              <h3 className="text-xl font-black text-slate-800 mb-6">{t.tl_t}</h3>
+              <div className="relative pl-8 border-l-2 border-slate-200 space-y-5">
+                {TL.map((tl,i)=>{
+                  const task=tl[lang]||tl.zh;
+                  const isMile=tl.s==='mile';
+                  const isAct=tl.s==='active';
+                  return(
+                    <div key={i} className="relative">
+                      <div className={`absolute -left-[41px] w-6 h-6 rounded-full flex items-center justify-center text-white text-xs font-black ${isMile?'bg-red-500 pulse':isAct?'bg-indigo-600':'bg-slate-300'}`}>
+                        {isMile?'!':isAct?'▶':'◦'}
+                      </div>
+                      <div className={`rounded-2xl p-4 border hover:shadow-sm transition ${isMile?'bg-red-50 border-red-200':isAct?'bg-indigo-50 border-indigo-200':'bg-white border-slate-200'}`}>
+                        <div className="flex justify-between items-start flex-wrap gap-2">
+                          <div>
+                            <span className={`text-xs font-black bdg ${isMile?'bg-red-100 text-red-600':isAct?'bg-indigo-100 text-indigo-600':'bg-slate-100 text-slate-500'}`}>
+                              {isMile?t.s_mile:isAct?t.s_active:t.s_up}
+                            </span>
+                            <h4 className="font-black text-slate-800 mt-1">{task}</h4>
+                          </div>
+                          <div className="text-right shrink-0">
+                            <div className="text-sm font-black text-slate-500">📅 {tl.period}</div>
+                            <div className="text-xs text-slate-400 mt-0.5">👤 {tl.o}</div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ══ REFERENCES ══ */}
+        {tab==='refs' && (
+          <div className="space-y-8">
+            <div>
+              <h2 className="text-3xl font-black text-slate-800 mb-1">{t.ref_t}</h2>
+              <p className="text-slate-500">{t.ref_s}</p>
+            </div>
+            <div className="bg-amber-50 border border-amber-200 rounded-2xl p-5">
+              <p className="text-sm text-amber-800 font-bold">📝 {t.ref_note}</p>
+            </div>
+            {REFS.map((group,gi)=>(
+              <div key={gi}>
+                <h3 className="text-xl font-black text-slate-800 mb-4 flex items-center gap-2">
+                  <span className={`w-8 h-8 rounded-xl flex items-center justify-center text-white text-xs font-black ${gmap[gi]}`}>{gi+1}</span>
+                  {CAT_BY_LANG[lang][group.cat]}
+                </h3>
+                <div className="space-y-3">
+                  {group.items.map((ref,ri)=>(
+                    <div key={ri} className="refcard bg-white rounded-2xl p-5">
+                      <div className="flex items-start gap-4">
+                        <span className={`w-10 h-10 rounded-xl flex items-center justify-center text-white font-black text-xs shrink-0 ${gmap[gi]}`}>{ref.no}</span>
+                        <div className="flex-1 min-w-0">
+                          <h4 className="font-black text-slate-800 text-sm leading-snug mb-1">{ref.title}</h4>
+                          <div className="flex flex-wrap items-center gap-3 mb-3">
+                            <span className="text-xs text-slate-500 font-bold">📰 {ref.source}</span>
+                            <span className="text-xs text-slate-400">🗓 {ref.date}</span>
+                          </div>
+                          <a href={ref.url} target="_blank" rel="noopener noreferrer"
+                            className="inline-flex items-center gap-2 text-xs font-black text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition break-all">
+                            🔗 {t.ref_visit} →
+                          </a>
+                          <div className="mt-2 text-xs text-slate-300 font-mono truncate">{ref.url}</div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+            {/* Data note */}
+            <div className="bg-slate-800 text-white rounded-2xl p-6">
+              <h3 className="font-black text-lg mb-4">
+                {lang==='ko'?'📊 추가 예정 데이터 소스':lang==='en'?'📊 Additional Data Sources (To Be Added)':'📊 後續報告補充數據來源'}
+              </h3>
+              <div className="grid md:grid-cols-2 gap-3">
+                {(lang==='ko'?[
+                  "현대자동차 연간보고서 2021 · 2022 · 2023（investor.hyundai.com）",
+                  "한국거래소（KRX）재무 공시 데이터",
+                  "도요타 · BMW · Tesla 연간보고서（PER/EV-EBITDA 비교용）",
+                  "Bloomberg / FnGuide 주가 데이터（Event Study용）",
+                  "MarketsandMarkets 글로벌 로봇 시장 보고서 2024",
+                  "Hyundai Mobis / Kia / Hyundai Glovis 분기보고서（BD 지분 공시）",
+                ]:lang==='en'?[
+                  "Hyundai Motor Annual Reports 2021 · 2022 · 2023 (investor.hyundai.com)",
+                  "Korea Exchange (KRX) Financial Disclosure Data",
+                  "Toyota · BMW · Tesla Annual Reports (for PER/EV-EBITDA comparison)",
+                  "Bloomberg / FnGuide Stock Price Data (for Event Study)",
+                  "MarketsandMarkets Global Robotics Market Report 2024",
+                  "Hyundai Mobis / Kia / Hyundai Glovis Quarterly Reports (BD stake disclosures)",
+                ]:[
+                  "現代汽車年報 2021 · 2022 · 2023（investor.hyundai.com）",
+                  "韓國交易所（KRX）財務公開數據",
+                  "豐田 · BMW · Tesla 年報（PER/EV-EBITDA 比較用）",
+                  "Bloomberg / FnGuide 股價數據（Event Study 用）",
+                  "MarketsandMarkets 全球機器人市場報告 2024",
+                  "現代摩比斯 / 起亞 / 現代 Glovis 季報（BD 持股揭露）",
+                ]).map((s,i)=>(
+                  <div key={i} className="flex items-start gap-2 bg-white/10 rounded-xl p-3">
+                    <span className="text-slate-400 font-black shrink-0 text-xs mt-0.5">○</span>
+                    <span className="text-xs text-white/80">{s}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+      </div>
+
+      {/* FOOTER */}
+      <footer className="mt-12 bg-slate-800 text-white px-6 py-8">
+        <div className="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+          <div>
+            <div className="font-black text-lg">{t.ft}</div>
+            <div className="text-xs text-slate-400 mt-1">{t.ft_sub}</div>
+          </div>
+          <div className="flex gap-2 flex-wrap justify-center">
+            <span className="bdg bg-indigo-600 text-white">{t.cfo_per}</span>
+            <span className="bdg bg-cyan-600 text-white">DCF + SOTP</span>
+            <span className="bdg bg-emerald-600 text-white">BD Nasdaq IPO</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
